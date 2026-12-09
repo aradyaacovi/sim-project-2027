@@ -131,7 +131,7 @@ class Sampler:
     def complex_repair_time(self):
         """N(21.62, 4.88^2) from stage 1, by Box-Muller.
         P(X <= 0) is about 5e-6, but a repair time must be positive, so the same
-        resample rule as packing is used (assumption, pending approval - see notes/stage_2.md)."""
+        resample rule as packing is used (assumption approved 9.12 - see notes/stage_2.md)."""
         return self.positive_normal(COMPLEX_MU, COMPLEX_SIGMA)
 
     def qa_time(self):
