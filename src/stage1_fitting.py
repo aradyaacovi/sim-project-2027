@@ -1,7 +1,7 @@
 """Stage 1 - distribution fitting for diagnosis time and complex repair time.
 
 Run from the project folder:  python src/stage1_fitting.py
-Uses only methods from the course: histogram, MLE, chi-square GOF, adjusted KS.
+Uses only methods from the course: histogram, MLE, chi-square GOF.
 """
 import numpy as np
 import pandas as pd
@@ -41,7 +41,7 @@ def mle_exponential(x):
 
 
 def mle_normal(x):
-    """mu_hat = sample mean, sigma_hat^2 = S^2(n) (the course KS table uses N(X_bar, S^2(n)))."""
+    """mu_hat = sample mean, sigma_hat^2 = S^2(n)."""
     return x.mean(), x.std(ddof=1)
 
 
@@ -67,25 +67,6 @@ def chi_square_test(x, inverse_cdf, cdf, n_params, k):
     critical = stats.chi2.ppf(1 - ALPHA, dof)
     return dict(statistic=stat, dof=dof, critical=critical, reject=stat > critical,
                 observed=observed.tolist(), expected=float(n / k))
-
-
-# ---------- Kolmogorov-Smirnov with the adjusted statistic from the formula sheet ----------
-def ks_test(x, cdf, kind):
-    """kind = 'expo' : (sqrt(n)+0.26+0.5/sqrt(n)) * (D_n - 0.2/n), critical 1.094 at alpha 5%
-       kind = 'normal': (sqrt(n)-0.01+0.85/sqrt(n)) * D_n,           critical 0.895 at alpha 5%"""
-    xs = np.sort(x)
-    n = len(xs)
-    F = cdf(xs)
-    i = np.arange(1, n + 1)
-    d_plus = np.max(i / n - F)
-    d_minus = np.max(F - (i - 1) / n)
-    d = max(d_plus, d_minus)
-    r = np.sqrt(n)
-    if kind == "expo":
-        stat, critical = (r + 0.26 + 0.5 / r) * (d - 0.2 / n), 1.094
-    else:
-        stat, critical = (r - 0.01 + 0.85 / r) * d, 0.895
-    return dict(D=d, statistic=stat, critical=critical, reject=stat > critical)
 
 
 # ---------- plots ----------
@@ -115,8 +96,7 @@ def main():
     cdf = lambda v: cdf_exponential(v, lam)
     results["diagnosis"] = dict(
         n=len(x), mean=x.mean(), std=x.std(ddof=1), lam=lam,
-        chi2=chi_square_test(x, lambda p: -np.log(1 - p) / lam, cdf, 1, 10),
-        ks=ks_test(x, cdf, "expo"))
+        chi2=chi_square_test(x, lambda p: -np.log(1 - p) / lam, cdf, 1, 10))
     make_plots(x, "Diagnosis", cdf, lambda v: lam * np.exp(-lam * v),
                lambda p: -np.log(1 - p) / lam, f"Expo(lambda={lam:.4f})", "diagnosis_expo.png")
     # ---- complex repair: normal candidate ----
@@ -125,13 +105,9 @@ def main():
     cdf = lambda v: cdf_normal(v, mu, sd)
     results["complex"] = dict(
         n=len(y), mean=y.mean(), std=sd, mu=mu, sigma=sd,
-        chi2=chi_square_test(y, lambda p: stats.norm.ppf(p, mu, sd), cdf, 2, 10),
-        ks=ks_test(y, cdf, "normal"))
+        chi2=chi_square_test(y, lambda p: stats.norm.ppf(p, mu, sd), cdf, 2, 10))
     make_plots(y, "Complex repair", cdf, lambda v: stats.norm.pdf(v, mu, sd),
                lambda p: stats.norm.ppf(p, mu, sd), f"N({mu:.2f}, {sd:.2f}^2)", "complex_normal.png")
-    # ---- extra check: would a normal also fit the diagnosis data? (expected: no) ----
-    m2, s2 = mle_normal(x)
-    results["diagnosis_normal_check"] = ks_test(x, lambda v: cdf_normal(v, m2, s2), "normal")
     return results
 
 
