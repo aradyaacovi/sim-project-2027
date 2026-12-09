@@ -15,9 +15,20 @@ DATA_FILE = "data/samples_for_simulation.xlsx"
 FIG_DIR = "notes/stage1_figures"
 
 
-def load_column(sheet):
+def data_file():
+    """Path of the Excel file. In Colab the grader uploads the original file
+    (course forum rule: the data is never typed into the code)."""
+    try:
+        from google.colab import files          # exists only inside Colab
+    except ImportError:
+        return DATA_FILE                        # local run: the copy in data/
+    uploaded = files.upload()                   # opens the upload dialog
+    return next(iter(uploaded))
+
+
+def load_column(sheet, path=None):
     """Read one sheet; the first cell is stored as text, so convert all to float."""
-    df = pd.read_excel(DATA_FILE, sheet_name=sheet, header=None)
+    df = pd.read_excel(path or DATA_FILE, sheet_name=sheet, header=None)
     values = pd.to_numeric(df.stack(), errors="coerce").dropna().to_numpy(dtype=float)
     assert len(values) == 80, f"expected 80 observations, got {len(values)}"
     return values
@@ -97,8 +108,9 @@ def make_plots(x, name, cdf, pdf, ppf, label, fname):
 
 def main():
     results = {}
+    path = data_file()                          # upload once, used for both sheets
     # ---- diagnosis: exponential candidate ----
-    x = load_column("Assessment Duration")
+    x = load_column("Assessment Duration", path)
     lam = mle_exponential(x)
     cdf = lambda v: cdf_exponential(v, lam)
     results["diagnosis"] = dict(
@@ -108,7 +120,7 @@ def main():
     make_plots(x, "Diagnosis", cdf, lambda v: lam * np.exp(-lam * v),
                lambda p: -np.log(1 - p) / lam, f"Expo(lambda={lam:.4f})", "diagnosis_expo.png")
     # ---- complex repair: normal candidate ----
-    y = load_column("Complex Repair Durations")
+    y = load_column("Complex Repair Durations", path)
     mu, sd = mle_normal(y)
     cdf = lambda v: cdf_normal(v, mu, sd)
     results["complex"] = dict(
