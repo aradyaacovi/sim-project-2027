@@ -264,12 +264,13 @@ class Event:
     """One entry of the calendar. Order: time, then group, then rank inside the
     group, then device serial, then insertion number (a fixed order for ties)."""
 
-    def __init__(self, time, kind, device=None, worker=None, visit=None, seq=0):
+    def __init__(self, time, kind, device=None, worker=None, visit=None, station=None, seq=0):
         self.time = time
         self.kind = kind
         self.device = device
         self.worker = worker
         self.visit = visit                             # pickup visit, to ignore old reneging
+        self.station = station                         # for start_service: which station
         group, rank = EVENT_ORDER[kind]
         serial = device.serial if device is not None else -1
         self.key = (time, group, rank, serial, seq)
@@ -317,6 +318,8 @@ class Metrics:
         self.final_failures = 0
         self.not_finished = 0
         self.time_in_system = []                       # per delivered device
+        self.blocked_time = 0.0                        # total technician blocking minutes
+        self.repair_minutes = 0.0                      # billed repair minutes (up to 480)
         self.revenue = 0.0
         self.costs = config.fixed_cost
         self.penalties = 0.0
