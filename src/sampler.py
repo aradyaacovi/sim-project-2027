@@ -11,7 +11,7 @@ import numpy as np
 GROUP_NUMBER = 29
 P_URGENT = 0.20 + 0.005 * (GROUP_NUMBER % 20)      # r = 9 -> 0.245
 
-# Stage 1 fits (maximum likelihood, accepted by chi-square and KS at alpha 5%)
+# Stage 1 fits (maximum likelihood, accepted by chi-square at alpha 5%)
 DIAGNOSIS_LAMBDA = 0.2293                          # Exp, mean 4.36 minutes
 COMPLEX_MU, COMPLEX_SIGMA = 21.62, 4.88            # Normal
 
