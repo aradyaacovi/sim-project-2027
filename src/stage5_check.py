@@ -343,9 +343,9 @@ def check_matches_event_graph(n_runs=10):
       2. in real runs, every (handled event -> scheduled event) pair is an arrow
          of the Event Graph, and every arrow of the graph is used at least once"""
     from model import EVENT_ORDER
-    from stage4_diagrams import BOLD, THIN
+    from stage4_diagrams import CREATE, IMMEDIATE
     assert all(callable(getattr(Simulation, name, None)) for name in EVENT_ORDER)
-    arrows = {(a, b) for a, b, _ in BOLD + THIN}
+    arrows = {(a, b) for a, b, _ in CREATE + IMMEDIATE}
     used = set()
     for i in range(1, n_runs + 1):
         np.random.seed(i * 2 + 40)

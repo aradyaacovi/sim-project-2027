@@ -11,11 +11,11 @@ Output in notes/stage4_figures/:
     flow_qa_end.png          - handling of qa_end
     flow_start_service.png   - handling of start_service (extra, the hub event)
 
-Event Graph notation of lecture 6-7:
+Event Graph notation of the formula sheet ("tarshim igulim") and lectures 6-7:
     circle           = event
-    bold arrow       = the event can schedule the other one, after some time
-    thin arrow       = the event schedules the other one now (no time passes)
-    zigzag arrow     = the event is put in the calendar at initialization
+    solid arrow      = creation: the event can schedule the other one, after some time
+    dashed arrow     = immediate creation: no time passes (time between them is 0)
+    zigzag arrow     = initial events, put in the calendar before the run starts
 """
 import os
 import re
@@ -31,7 +31,7 @@ INIT = [  # (event, label) - first entries of the calendar
     ("shipment", "t = 60"),
     ("close", "t = 480"),
 ]
-BOLD = [  # (from, to, label) - scheduled after a delay
+CREATE = [  # (from, to, label) - solid arrow, scheduled after a delay
     ("private_arrival", "private_arrival", "next arrival < 420"),
     ("private_arrival", "intake_renege", "20 / 14 min"),
     ("crate_arrival", "crate_arrival", "+60, up to 390"),
@@ -48,7 +48,7 @@ BOLD = [  # (from, to, label) - scheduled after a delay
     ("pickup_arrival", "pickup_renege", "15 min"),
     ("pickup_renege", "pickup_arrival", "still waiting,\nsame visit: 30 min"),
 ]
-THIN = [  # (from, to, label) - scheduled for the same time
+IMMEDIATE = [  # (from, to, label) - dashed arrow, scheduled for the same time
     ("private_arrival", "start_service", ""),
     ("crate_arrival", "start_service", ""),
     ("intake_end", "start_service", ""),
@@ -68,7 +68,7 @@ def event_names():
     names = set()
     for a, _ in INIT:
         names.add(a)
-    for a, b, _ in BOLD + THIN:
+    for a, b, _ in CREATE + IMMEDIATE:
         names.update([a, b])
     return names
 
@@ -88,19 +88,19 @@ def event_graph_dot():
     for i, (b, label) in enumerate(INIT):
         lines.append(f'  init_{i} [shape=plaintext, fixedsize=false, style="", label="{label}"];')
         lines.append(f'  init_{i} -> {b} [penwidth=1.6];')
-    for a, b, label in BOLD:
-        lines.append(f'  {a} -> {b} [label="{label}", penwidth=3.2];')
-    for a, b, label in THIN:
-        lines.append(f'  {a} -> {b} [label="{label}", penwidth=1.0, style=solid];')
+    for a, b, label in CREATE:
+        lines.append(f'  {a} -> {b} [label="{label}", penwidth=1.8];')
+    for a, b, label in IMMEDIATE:
+        lines.append(f'  {a} -> {b} [label="{label}", penwidth=1.4, style=dashed];')
     # legend, drawn with the same three arrow kinds
     lines += [
         "  subgraph cluster_legend {",
         '    label="Legend"; fontsize=13; color="#999999"; style=rounded;',
         '    node [shape=plaintext, fixedsize=false, style="", fontsize=11];',
-        '    la1 [label=""]; lb1 [label="can schedule, after a delay"];',
-        '    la2 [label=""]; lb2 [label="schedules now (no time passes)"];',
+        '    la1 [label=""]; lb1 [label="creation (after a delay)"];',
+        '    la2 [label=""]; lb2 [label="immediate creation (no time passes)"];',
         '    init_leg [shape=point, width=0.01, style=invis]; lb3 [label="initial event"];',
-        "    la1 -> lb1 [penwidth=3.2]; la2 -> lb2 [penwidth=1.0];",
+        "    la1 -> lb1 [penwidth=1.8]; la2 -> lb2 [penwidth=1.4, style=dashed];",
         "    init_leg -> lb3 [penwidth=1.6];",
         "  }",
         "}",
