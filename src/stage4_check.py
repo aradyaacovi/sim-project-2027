@@ -5,9 +5,15 @@
 2. Lecture 6 ("make sure events reach the calendar - not in the calendar, does not
    exist"): every event can be reached from the initial events by the arrows.
 3. Only 'close' ends the run, so it must have no outgoing arrow.
+4. The code follows the graph (added after stage 5): in 20 simulated days, every
+   time a routine schedules an event, that arrow is in the graph, and its kind
+   matches: delay 0 -> dashed arrow (immediate), delay > 0 -> solid arrow.
 """
+from collections import Counter
+import numpy as np
 from model import EVENT_ORDER
-from stage4_diagrams import INIT, BOLD, THIN, event_names
+from stage4_diagrams import INIT, CREATE, IMMEDIATE, event_names
+from simulation import Simulation, seed_for_run
 
 # 1. same names
 drawn, code = event_names(), set(EVENT_ORDER)
@@ -18,7 +24,7 @@ print(f"1. OK: {len(code)} events, same names in the graph and in EVENT_ORDER")
 
 # 2. reachable from the initial events (search on the arrows)
 arrows = {}
-for a, b, _ in BOLD + THIN:
+for a, b, _ in CREATE + IMMEDIATE:
     arrows.setdefault(a, set()).add(b)
 reached = {e for e, _ in INIT}
 frontier = list(reached)
@@ -34,3 +40,34 @@ print("2. OK: every event is reached from the initial events")
 # 3. close is a sink
 assert "close" not in arrows
 print("3. OK: 'close' schedules nothing (end of the run)")
+
+# 4. the code follows the graph
+solid = {(a, b) for a, b, _ in CREATE}
+dashed = {(a, b) for a, b, _ in IMMEDIATE}
+used, wrong = Counter(), []
+for run in range(1, 21):
+    np.random.seed(seed_for_run(run))
+    sim = Simulation()
+    plain_schedule = sim.calendar.schedule
+    current = [None]                                   # kind of the event being handled
+
+    def watched_schedule(time, kind, **details):
+        """Same as calendar.schedule, but records which arrow was used."""
+        pair, delay = (current[0], kind), time - sim.now
+        arrow = "dashed" if delay == 0 else "solid"
+        used[(pair, arrow)] += 1
+        if (arrow == "dashed" and pair not in dashed) or (arrow == "solid" and pair not in solid):
+            wrong.append((run, pair, delay))
+        return plain_schedule(time, kind, **details)
+
+    sim.calendar.schedule = watched_schedule
+    while True:                                        # the main loop of Simulation.run
+        event = sim.calendar.next_event()
+        sim.now, current[0] = event.time, event.kind
+        getattr(sim, event.kind)(event)
+        if event.kind == "close":
+            break
+assert not wrong, f"arrows not in the graph: {wrong[:5]}"
+never = (solid | dashed) - {pair for pair, _ in used}
+print(f"4. OK: {sum(used.values())} schedulings in 20 days, all on arrows of the graph"
+      f" with the right kind; arrows never used: {sorted(never)}")
