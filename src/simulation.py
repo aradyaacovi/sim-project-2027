@@ -192,7 +192,7 @@ class Simulation:
 
     def begin_service(self, name, worker, device):
         """Costs paid at the start of a service, then sample the duration and
-        schedule the end event of the station (bold arrows out of start_service)."""
+        schedule the end event of the station (solid creation arrows out of start_service)."""
         c, s = self.config, self.sampler
         device.status = IN_LAB
         if name == INTAKE:
