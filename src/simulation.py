@@ -107,7 +107,7 @@ class Simulation:
         return self.report()
 
     def schedule_start(self, station_name):
-        """Thin arrow of the event graph: start_service at this station, now."""
+        """Dashed arrow of the event graph (immediate creation): start_service at this station, now."""
         self.calendar.schedule(self.now, "start_service", station=station_name)
 
     def describe(self, event):

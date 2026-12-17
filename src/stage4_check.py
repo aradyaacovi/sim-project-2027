@@ -71,3 +71,35 @@ assert not wrong, f"arrows not in the graph: {wrong[:5]}"
 never = (solid | dashed) - {pair for pair, _ in used}
 print(f"4. OK: {sum(used.values())} schedulings in 20 days, all on arrows of the graph"
       f" with the right kind; arrows never used: {sorted(never)}")
+
+# 5. an arrow that never fires in normal days is still checked on purpose.
+# pickup_renege -> pickup_arrival: with 15 minutes of patience the pickup desk almost
+# never makes a customer wait that long (0 times in 338 days). With 1 minute of
+# patience some customers must leave and come back 30 minutes later.
+from model import Config
+returns = 0
+for run in range(1, 21):
+    np.random.seed(seed_for_run(run))
+    config = Config()
+    config.pickup_patience = 1
+    sim = Simulation(config)
+    plain_schedule = sim.calendar.schedule
+
+    def watch(time, kind, **details):
+        """Counts pickup_arrival events scheduled by pickup_renege (the return visits)."""
+        global returns
+        if kind == "pickup_arrival" and current_kind[0] == "pickup_renege":
+            returns += 1
+        return plain_schedule(time, kind, **details)
+
+    current_kind = [None]
+    sim.calendar.schedule = watch
+    while True:                                        # the main loop of Simulation.run
+        event = sim.calendar.next_event()
+        sim.now, current_kind[0] = event.time, event.kind
+        getattr(sim, event.kind)(event)
+        if event.kind == "close":
+            break
+assert returns > 0, "with 1 minute of patience nobody came back"
+print(f"5. OK: with 1 minute of pickup patience, {returns} customers left and came back"
+      f" 30 minutes later (arrow pickup_renege -> pickup_arrival)")
