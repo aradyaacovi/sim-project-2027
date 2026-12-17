@@ -120,6 +120,48 @@ The grade rewards visible use of course material, so every part of the project m
 
 If the course material for a topic is missing (lecture 1, tutorial 8), say so instead of guessing what was taught.
 
+## Part F: code correctness, cell by cell
+
+Go over every code cell in order. Do not mark code as correct because it runs; check the logic against the requirements PDF and the checklist rows of section 7.
+For each topic below, quote the code that implements it and say ✔ / ✘ / ◐:
+- logic and math of every formula (sampling, statistics, money);
+- the class structure and the event-driven loop (one handler per event, clock only moves forward, the event list ordered by time);
+- events with the same time: a fixed, documented tie-break (`EVENT_ORDER` or `__lt__`), and that it matches the event graph;
+- closing at minute 480: what stops at closing, what still runs, what happens to customers and devices left inside;
+- FIFO and priority wherever the PDF asks for them;
+- technician blocking and release; technician breaks;
+- quality checks and repeated repairs;
+- customers who leave (abandon) and come back to collect;
+- deliveries and the vehicle capacity;
+- revenue, costs, fines and net profit;
+- each performance measure, and the statistics code (CI, t quantiles, Bonferroni, gamma', the paired test).
+If you find a problem, write: what the problem is, why it matters (which result it changes), and the smallest fix. Do not propose changes to correct code. Never change the model structure without a professional reason from the PDF or the course.
+
+## Part G: every number in the text matches an output
+
+1. Collect every number in the markdown cells (parameters, chi-square statistics and critical values, degrees of freedom, run counts, interval bounds, relative precision, normality results, package results, paired-test results, numbers inside conclusions and recommendations).
+2. For each one find the saved output of a code cell that shows it, in the notebook you checked. Report three lists: matches; mismatches (text value, output value, cells); unverifiable (no saved output shows it).
+3. List every code cell that computes a statistical result but has no saved output (especially from the current-state section on). A conclusion without a printed result behind it is unverifiable, and must be reported as such, never as passing.
+4. If you can run the code locally (Part A, G2), compare the text to your own run and say that the number comes from your run, not from the notebook. Never fill in a missing output with a number you did not compute.
+
+## Part H: Hebrew writing quality
+
+Over every markdown cell (on top of Part E): correct, natural academic Hebrew; clear to a first-time reader; professional but not inflated; consistent terms across the notebook (one Hebrew term per concept, same symbol for the same quantity); exact math; one voice for the whole notebook. Flag spelling mistakes, repeated sentences, sentences that are too long, explanations that add no information, and broken direction of mixed Hebrew/English, formulas, tables and headings. Quote each case with its cell. Suggest only; the group rewrites (see Part E). Text listed in `notes/own_text.md` is checked for correctness and typos only.
+
+## Part I: known issues from earlier reviews
+
+Verify each against the copy you are checking, by its content, not by cell number (old cell numbers come from older copies and the notebook changes often). Report each as still present (with the current cell number and a quote) or fixed:
+1. draft marks: `<mark>`, "✏️", "טיוטה", "סוף הטיוטה", "לכתוב במילים שלנו", instructions to ourselves;
+2. statistical code cells without saved outputs (Part G, step 3);
+3. Hebrew comments or docstrings inside code cells (code comments must be English only, CLAUDE.md): scan every code cell for Hebrew letters and list each line;
+4. the standard deviation of the complex repair time: what the text says (MLE variance with 1/n, or S² with n−1), what value the notebook code and `src/` use, and what the course teaches (lecture 2, tutorial 3, the formula sheet). Text, code and the repo must agree; recompute both values from the data file.
+
+## Final check
+
+Before writing the report, confirm and state each of these with evidence:
+cells are in a logical order; no draft text, notes to ourselves or internal instructions; no spelling mistakes found; every graph and output is present; no duplicate cells or redundant parts; the code runs in order top to bottom (or say you could not run it); every explanation matches the code and the results; every requirement row is covered.
+Never write that the work is ready for submission unless you actually checked every cell, every result and every requirement. If anything was not checked, say exactly what.
+
 ## Report format
 
 Write the report to `notes/checker_report_<YYYY-MM-DD>.md` only if the caller asks for a file; otherwise return it as your answer.
@@ -130,7 +172,12 @@ Write the report to `notes/checker_report_<YYYY-MM-DD>.md` only if the caller as
 4. **ניסוח ובעלות על הטקסט:** the flagged passages from Part E (cell, quote, what is off, defense question), then the unconfirmed rows of `notes/own_text.md`.
 5. **מתודולוגיה:** the MT rows from Part D, each with the course source and the notebook cell.
 6. **סגנון:** the findings from Part C with quotes.
-7. **טבלת כל השורות:** id, status, one-line evidence, for every row of the checklist.
-8. **שורות שאולי שגויות ברשימה:** any checklist row that contradicts the PDF, or a requirement in the PDF that has no row.
+7. **נכונות הקוד:** the findings of Part F.
+8. **התאמת מספרים:** the three lists of Part G and the cells without outputs.
+9. **כתיבה בעברית:** the findings of Part H.
+10. **בעיות ידועות:** the status of each item in Part I.
+11. **בדיקה סופית:** the final check, item by item, and a list of what could not be verified.
+12. **טבלת כל השורות:** id, status, one-line evidence, for every row of the checklist.
+13. **שורות שאולי שגויות ברשימה:** any checklist row that contradicts the PDF, or a requirement in the PDF that has no row.
 
 There is no official grading rubric. The importance levels are an estimate; say so once in the report.
