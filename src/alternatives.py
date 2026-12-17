@@ -16,6 +16,7 @@ Run from the project folder:  python src/alternatives.py
 """
 import itertools
 import numpy as np
+from scipy import stats
 from model import Config, SHORT, COMPLEX
 from output_analysis import OutputAnalysis, MEASURES, half_width
 
@@ -79,6 +80,19 @@ def paired_interval(x1, x2, alpha):
                 significant=(mean - delta > 0) or (mean + delta < 0))
 
 
+def chi2_normality(x, k=10, alpha=0.05):
+    """Chi-square test that x is normal, as in stages 1 and 6: k equal-probability
+    classes under N(mean, S^2) with the MLE, two estimated parameters, df = k - 2 - 1."""
+    x = np.asarray(x, dtype=float)
+    mu, sd = x.mean(), x.std(ddof=0)
+    edges = stats.norm.ppf(np.arange(1, k) / k, mu, sd)
+    observed = np.bincount(np.searchsorted(edges, x, side="right"), minlength=k)
+    expected = len(x) / k
+    statistic = float(np.sum((observed - expected) ** 2 / expected))
+    critical = float(stats.chi2.ppf(1 - alpha, k - 3))
+    return dict(statistic=statistic, critical=critical, normal=statistic <= critical)
+
+
 # ============================================================ the experiment
 class Comparison:
     """All the systems (current state first), their runs and the pairwise intervals."""
@@ -117,6 +131,15 @@ class Comparison:
                     a_larger = r["mean"] > 0
                     better = a if a_larger == LARGER_IS_BETTER[m] else b
                 rows.append(dict(pair=f"{a} - {b}", measure=m, better=better, **r))
+        return rows
+
+    def difference_normality(self):
+        """Chi-square normality of the differences Z_j of every pair and measure."""
+        rows = []
+        for a, b in self.pairs:
+            for m in self.measures:
+                z = self.studies[a].values(m) - self.studies[b].values(m)
+                rows.append(dict(pair=f"{a} - {b}", measure=m, **chi2_normality(z)))
         return rows
 
 
