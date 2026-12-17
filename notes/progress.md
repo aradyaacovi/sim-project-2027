@@ -11,6 +11,6 @@
 | 5ג בדיקת איכות | בוצע 9.12 (notes/stage_5.md) | PDF הסבר 9.12 (notes/stage_5_explanation.pdf) |
 | 5ד אריזה, איסוף, משלוחים | בוצע 9.12 (notes/stage_5.md) | PDF הסבר 9.12 (notes/stage_5_explanation.pdf) |
 | 5ה סגירה וכספים | בוצע 9.12 (notes/stage_5.md) | PDF הסבר 9.12 (notes/stage_5_explanation.pdf) |
-| 6 מצב קיים | | |
+| 6 מצב קיים | בוצע 17.12 (notes/stage_6.md), 338 הרצות | |
 | 7 חלופות והשוואה | | |
 | 8 דוח ומצגת | | |
