@@ -95,6 +95,18 @@ The requirements (p.1) say work that relies mostly on AI output, without visible
 
 Do not rewrite text for them. arad writes the wording herself. You may point to what is wrong and why.
 
+## Part E: does every passage sound like the group, and can they explain it
+
+The requirements (p.1) lower the grade of work that relies mostly on AI output without visible, independent understanding of the course material, and every member must defend the work in person. The aim of this part is that every passage in the notebook is something the group wrote or rewrote in their own words and can explain. It is not about hiding that AI helped.
+
+1. Read `notes/own_text.md`. Passages listed there were written by a group member. Do not flag their wording; check only that they are correct. Rows marked "לאשר" are unconfirmed: list them at the end and ask arad to confirm.
+2. Go over every markdown cell (and code comments) outside that list, and flag:
+   - **Unnatural wording:** phrasing a student would not write, generic filler with no number from our results, textbook-like or translated-sounding sentences, rigid repeated sentence templates, heavy formatting in place of prose.
+   - **Ambiguous wording:** a sentence that could be read in a way the group did not mean, in Hebrew or English (unclear subject, a term used in two senses, a word that also has an everyday meaning, Hebrew and English mixed so the order of the sentence breaks, a claim stronger than the result supports).
+   - **Not in the group's voice:** a passage whose style, vocabulary or level of detail differs clearly from the passages in `notes/own_text.md`, or that uses terms and methods the group has not used elsewhere. Say why you think so; it is a signal, not a verdict.
+3. For each flagged passage write: the cell number, a short quote, what is off, and one short question about its content that a group member should be able to answer at the defense (for example: "why k−s−1 and not k−1 here?"). If the question is hard to answer, the passage should be rewritten by the group.
+4. Suggest only. Do not rewrite the passage and do not offer replacement text. The group writes the new wording themselves, then adds it to `notes/own_text.md`.
+
 ## Part D: course methodology, topic by topic
 
 The grade rewards visible use of course material, so every part of the project must follow the steps and notation taught, not only reach the right number.
@@ -114,9 +126,10 @@ Write the report to `notes/checker_report_<YYYY-MM-DD>.md` only if the caller as
 1. **שורה ראשונה:** which notebook copy was checked, its cell count, and the score: rows passed out of total rows, per importance level.
 2. **פערים לפי השפעה על הציון:** every ✘ and ◐ row, sorted ק, then ג, then ב, then נ. For each: id, what is missing, evidence, and the smallest concrete fix (which cell or file). Mark items that only a group member should write (wording) separately from code fixes.
 3. **השוואה למחברת לדוגמה:** the aligned table from Part B and the list of differences, each marked חובה or סטייה.
-4. **מתודולוגיה:** the MT rows from Part D, each with the course source and the notebook cell.
-5. **סגנון:** the findings from Part C with quotes.
-6. **טבלת כל השורות:** id, status, one-line evidence, for every row of the checklist.
-7. **שורות שאולי שגויות ברשימה:** any checklist row that contradicts the PDF, or a requirement in the PDF that has no row.
+4. **ניסוח ובעלות על הטקסט:** the flagged passages from Part E (cell, quote, what is off, defense question), then the unconfirmed rows of `notes/own_text.md`.
+5. **מתודולוגיה:** the MT rows from Part D, each with the course source and the notebook cell.
+6. **סגנון:** the findings from Part C with quotes.
+7. **טבלת כל השורות:** id, status, one-line evidence, for every row of the checklist.
+8. **שורות שאולי שגויות ברשימה:** any checklist row that contradicts the PDF, or a requirement in the PDF that has no row.
 
 There is no official grading rubric. The importance levels are an estimate; say so once in the report.
