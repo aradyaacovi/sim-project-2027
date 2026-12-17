@@ -51,7 +51,7 @@ def plot_histograms(study):
     fig, axes = plt.subplots(1, len(study.measures), figsize=(13, 4))
     for ax, color, name in zip(axes, COLORS, study.measures):
         x = study.values(name)
-        mu, sd = x.mean(), x.std(ddof=0)
+        mu, sd = x.mean(), x.std(ddof=1)
         ax.hist(x, bins=20, density=True, color=color, alpha=0.6, edgecolor="white")
         grid = np.linspace(x.min(), x.max(), 200)
         ax.plot(grid, stats.norm.pdf(grid, mu, sd), color="black", lw=1.4,

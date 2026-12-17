@@ -20,7 +20,7 @@ from scipy import stats
 from model import Config, SHORT, COMPLEX
 from output_analysis import OutputAnalysis, MEASURES, half_width
 
-ALPHA_TOTAL = 0.10      # joint confidence 90% over all the comparisons together
+ALPHA_COMPARISON = 0.10     # joint confidence 90% over all the comparisons together
 
 # the improvements from the requirements: letter -> (what changes, cost per day in NIS)
 IMPROVEMENTS = {
@@ -35,7 +35,8 @@ IMPROVEMENTS = {
 }
 
 # the packages we chose (stage 7). The changed values follow the requirements table.
-# With both ו and ז the requirements set the first fail to 0.15 (short) and 0.10 (complex).
+# With both fast mode and training (letters vav and zayin) the requirements set the
+# first fail to 0.15 (short) and 0.10 (complex).
 PACKAGES = {
     "Package 1": dict(
         letters=["ג", "ו", "ז"],
@@ -62,7 +63,7 @@ def package_config(name):
 
 def check_rules():
     """Rules from the requirements: at least 2 packages, at least 2 improvements in each,
-    each improvement once, at most 900 per day, and at least one package with ו."""
+    each improvement once, at most 900 per day, and at least one package with fast mode."""
     assert len(PACKAGES) >= 2
     for p in PACKAGES.values():
         assert len(p["letters"]) >= 2 and len(set(p["letters"])) == len(p["letters"])
@@ -82,9 +83,9 @@ def paired_interval(x1, x2, alpha):
 
 def chi2_normality(x, k=10, alpha=0.05):
     """Chi-square test that x is normal, as in stages 1 and 6: k equal-probability
-    classes under N(mean, S^2) with the MLE, two estimated parameters, df = k - 2 - 1."""
+    classes under N(X(n), S^2(n)) as in lecture 3, two estimated parameters, df = k - 2 - 1."""
     x = np.asarray(x, dtype=float)
-    mu, sd = x.mean(), x.std(ddof=0)
+    mu, sd = x.mean(), x.std(ddof=1)
     edges = stats.norm.ppf(np.arange(1, k) / k, mu, sd)
     observed = np.bincount(np.searchsorted(edges, x, side="right"), minlength=k)
     expected = len(x) / k
@@ -97,7 +98,7 @@ def chi2_normality(x, k=10, alpha=0.05):
 class Comparison:
     """All the systems (current state first), their runs and the pairwise intervals."""
 
-    def __init__(self, measures=MEASURES, alpha_total=ALPHA_TOTAL):
+    def __init__(self, measures=MEASURES, alpha_total=ALPHA_COMPARISON):
         self.measures = list(measures)
         self.studies = {"Current state": OutputAnalysis(measures)}
         for name in PACKAGES:
@@ -159,7 +160,7 @@ if __name__ == "__main__":
     needed = comp.plan()
     print("\nRuns needed by each system (gamma 0.1, joint 90%):", needed)
     print(f"Common number of runs n = {comp.n}")
-    print(f"alpha_i = {ALPHA_TOTAL} / ({len(comp.pairs)} pairs x {len(comp.measures)} measures)"
+    print(f"alpha_i = {ALPHA_COMPARISON} / ({len(comp.pairs)} pairs x {len(comp.measures)} measures)"
           f" = {comp.alpha_i:.4f}\n")
     print("Means of each system:")
     for name, study in comp.studies.items():

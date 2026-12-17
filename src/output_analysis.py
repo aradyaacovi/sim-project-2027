@@ -120,7 +120,7 @@ class OutputAnalysis:
         not a mean must be checked before building a t interval). Equal-probability
         classes under N(mean, S^2), two estimated parameters, df = k - 2 - 1."""
         x = self.values(name)
-        mu, sd = x.mean(), x.std(ddof=0)                        # MLE, as in stage 1
+        mu, sd = x.mean(), x.std(ddof=1)                        # N(X(n), S^2(n)), as in stage 1
         edges = stats.norm.ppf(np.arange(1, k) / k, mu, sd)
         observed = np.bincount(np.searchsorted(edges, x, side="right"), minlength=k)
         expected = len(x) / k

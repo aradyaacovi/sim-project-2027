@@ -5,7 +5,7 @@ Run from the project folder:  python src/stage7_check.py
 import numpy as np
 from model import Config, SHORT, COMPLEX
 from simulation import Simulation, run_day, seed_for_run, QA
-from alternatives import (PACKAGES, IMPROVEMENTS, ALPHA_TOTAL, package_cost, package_config,
+from alternatives import (PACKAGES, IMPROVEMENTS, ALPHA_COMPARISON, package_cost, package_config,
                           check_rules, paired_interval, Comparison)
 
 
@@ -75,7 +75,7 @@ def check_comparison():
     """Bonferroni by hand and the common number of runs."""
     comp = Comparison()
     assert len(comp.pairs) == 3                                 # k = 3 -> k(k-1)/2 = 3
-    assert abs(comp.alpha_i - ALPHA_TOTAL / 9) < 1e-12          # 0.1 / (3 x 3) = 0.0111
+    assert abs(comp.alpha_i - ALPHA_COMPARISON / 9) < 1e-12          # 0.1 / (3 x 3) = 0.0111
     needed = comp.plan()
     assert comp.n == max(needed.values())
     assert all(len(s.runs) == comp.n for s in comp.studies.values())
